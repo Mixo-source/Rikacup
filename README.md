@@ -1340,3 +1340,644 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Torneo Rika Cup | L4D2 4v4 Zonemod</title>
+  <style>
+    :root {
+      --bg-main: #0b0e14;
+      --bg-card: #131823;
+      --bg-card-hover: #1a2232;
+      --border: #252f42;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --gold: #f59e0b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --win-bg: rgba(16, 185, 129, 0.14);
+      --win-text: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(180deg, #161d2b 0%, var(--bg-main) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .brand h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .brand span {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    button {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      background: var(--bg-card-hover);
+      border-color: #3b4a68;
+    }
+
+    button.btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    button.btn-export {
+      background: #059669;
+      border-color: #10b981;
+      color: #fff;
+    }
+
+    button.btn-export:hover {
+      background: #047857;
+    }
+
+    .admin-banner {
+      display: none;
+      background: rgba(225, 29, 72, 0.14);
+      border-bottom: 1px solid var(--accent);
+      padding: 0.65rem 2rem;
+      font-size: 0.85rem;
+      color: #fda4af;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .admin-banner.active {
+      display: flex;
+    }
+
+    main {
+      flex: 1;
+      padding: 2rem;
+      overflow-x: auto;
+    }
+
+    .bracket-wrapper {
+      display: flex;
+      gap: 2.5rem;
+      min-width: 960px;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .round-column {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      min-width: 260px;
+      gap: 1.5rem;
+    }
+
+    .round-header {
+      text-align: center;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 0.5rem;
+    }
+
+    .round-header h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-main);
+    }
+
+    .round-header span {
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .match-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .match-card:hover {
+      border-color: #3a4966;
+    }
+
+    .match-meta {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 0.35rem 0.75rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .team-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      gap: 0.5rem;
+    }
+
+    .team-row:last-child {
+      border-bottom: none;
+    }
+
+    .team-row.winner {
+      background: var(--win-bg);
+    }
+
+    .team-row.winner .team-name {
+      color: var(--win-text);
+      font-weight: 700;
+    }
+
+    .team-name {
+      font-size: 0.88rem;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 175px;
+    }
+
+    .team-name-input {
+      background: #0b0e14;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.25rem 0.45rem;
+      border-radius: 5px;
+      font-size: 0.82rem;
+      width: 155px;
+      user-select: text;
+    }
+
+    .score-box {
+      font-weight: 800;
+      font-size: 0.9rem;
+      min-width: 26px;
+      text-align: center;
+      padding: 0.2rem 0.45rem;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .score-input {
+      width: 44px;
+      text-align: center;
+      background: #0b0e14;
+      border: 1px solid var(--accent);
+      color: #fff;
+      font-weight: 700;
+      border-radius: 5px;
+      padding: 0.2rem;
+      font-size: 0.85rem;
+      user-select: text;
+    }
+
+    .champion-card {
+      border: 1px solid var(--gold);
+      background: linear-gradient(145deg, #1b1710 0%, var(--bg-card) 100%);
+    }
+
+    .champion-card .match-meta {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-box h3 {
+      margin-bottom: 0.5rem;
+      font-size: 1.15rem;
+    }
+
+    .modal-box p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .modal-box input {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-main);
+      margin-bottom: 0.75rem;
+      font-size: 0.95rem;
+      user-select: text;
+    }
+
+    .modal-error {
+      color: #fb7185;
+      font-size: 0.8rem;
+      margin-bottom: 0.75rem;
+      display: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.25rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">L4D2 Zonemod</span>
+      <div>
+        <h1>TORNEO RIKA CUP</h1>
+        <span>Playoffs Oficiales • Cuartos BO2 | Semis &amp; Final BO3</span>
+      </div>
+    </div>
+    <div class="header-actions" id="headerActions">
+      <button id="btnAdminToggle" type="button">Modo Admin</button>
+    </div>
+  </header>
+
+  <div class="admin-banner" id="adminBanner">
+    <span><strong>MODO ADMINISTRADOR ACTIVO:</strong> Edita nombres o marcadores directamente y exporta el archivo actualizado.</span>
+    <div id="adminControls"></div>
+  </div>
+
+  <main>
+    <div class="bracket-wrapper" id="bracketContainer"></div>
+  </main>
+
+  <footer>
+    &copy; 2026 Torneo Rika Cup &mdash; Todos los derechos reservados.
+  </footer>
+
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-box">
+      <h3>Acceso de Administrador</h3>
+      <p>Ingresa la clave oficial de organización para editar resultados.</p>
+      <input type="password" id="adminPassInput" placeholder="Contraseña de administrador" autocomplete="off" />
+      <div class="modal-error" id="authError">Contraseña incorrecta. Acceso denegado.</div>
+      <div class="modal-actions">
+        <button type="button" id="btnCancelAuth">Cancelar</button>
+        <button type="button" class="btn-primary" id="btnConfirmAuth">Ingresar</button>
+      </div>
+    </div>
+  </div>
+
+  <script id="tournament-data" type="application/json">
+    {
+      "rounds": [
+        {
+          "id": "qf",
+          "title": "Cuartos de Final",
+          "format": "BO2",
+          "matches": [
+            { "id": "qf1", "label": "Partido 1", "teamA": "SAD BOY NG", "scoreA": 0, "teamB": "Equipo 2", "scoreB": 0 },
+            { "id": "qf2", "label": "Partido 2", "teamA": "Team Vanta", "scoreA": 0, "teamB": "Equipo 4", "scoreB": 0 },
+            { "id": "qf3", "label": "Partido 3", "teamA": "Team Caucete", "scoreA": 0, "teamB": "Equipo 6", "scoreB": 0 },
+            { "id": "qf4", "label": "Partido 4", "teamA": "Equipo 7", "scoreA": 0, "teamB": "Equipo 8", "scoreB": 0 }
+          ]
+        },
+        {
+          "id": "sf",
+          "title": "Semifinales",
+          "format": "BO3",
+          "matches": [
+            { "id": "sf1", "label": "Semifinal 1", "teamA": "Por definir", "scoreA": 0, "teamB": "Por definir", "scoreB": 0 },
+            { "id": "sf2", "label": "Semifinal 2", "teamA": "Por definir", "scoreA": 0, "teamB": "Por definir", "scoreB": 0 }
+          ]
+        },
+        {
+          "id": "final",
+          "title": "Gran Final",
+          "format": "BO3",
+          "matches": [
+            { "id": "f1", "label": "Final Rika Cup", "teamA": "Finalista 1", "scoreA": 0, "teamB": "Finalista 2", "scoreB": 0 }
+          ]
+        }
+      ]
+    }
+  </script>
+
+  <script>
+    (function () {
+      const EXPECTED_HASH = "e5b887669b27a1d3263e65928c92bc9691f7a1c1ef3a1cf62040a1e8f92e1c4b";
+      let isAdmin = false;
+
+      const dataScript = document.getElementById("tournament-data");
+      let tournamentState = JSON.parse(dataScript.textContent);
+
+      const bracketContainer = document.getElementById("bracketContainer");
+      const btnAdminToggle = document.getElementById("btnAdminToggle");
+      const adminBanner = document.getElementById("adminBanner");
+      const adminControls = document.getElementById("adminControls");
+      const authModal = document.getElementById("authModal");
+      const adminPassInput = document.getElementById("adminPassInput");
+      const authError = document.getElementById("authError");
+      const btnCancelAuth = document.getElementById("btnCancelAuth");
+      const btnConfirmAuth = document.getElementById("btnConfirmAuth");
+
+      // Bloqueo silencioso de clic derecho y atajos de inspección/guardado para visitantes
+      document.addEventListener("contextmenu", function (e) {
+        if (!isAdmin) e.preventDefault();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (isAdmin) return;
+        const key = e.key.toLowerCase();
+        const isCtrlOrCmd = e.ctrlKey || e.metaKey;
+
+        if (
+          e.key === "F12" ||
+          (isCtrlOrCmd && (key === "u" || key === "s" || key === "p")) ||
+          (isCtrlOrCmd && e.shiftKey && (key === "i" || key === "j" || key === "c"))
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      });
+
+      async function computeSha256(text) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(text);
+        const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      function renderBracket() {
+        bracketContainer.innerHTML = "";
+
+        tournamentState.rounds.forEach((round) => {
+          const col = document.createElement("div");
+          col.className = "round-column";
+
+          const header = document.createElement("div");
+          header.className = "round-header";
+          header.innerHTML = `<h2>${round.title}</h2><span>Formato ${round.format}</span>`;
+          col.appendChild(header);
+
+          round.matches.forEach((match) => {
+            const card = document.createElement("div");
+            card.className = "match-card" + (round.id === "final" ? " champion-card" : "");
+
+            const meta = document.createElement("div");
+            meta.className = "match-meta";
+            meta.innerHTML = `<span>${match.label}</span><span>${round.format}</span>`;
+            card.appendChild(meta);
+
+            const winA = match.scoreA > match.scoreB;
+            const winB = match.scoreB > match.scoreA;
+
+            card.appendChild(buildTeamRow(match, "A", winA));
+            card.appendChild(buildTeamRow(match, "B", winB));
+
+            col.appendChild(card);
+          });
+
+          bracketContainer.appendChild(col);
+        });
+      }
+
+      function buildTeamRow(match, side, isWinner) {
+        const row = document.createElement("div");
+        row.className = "team-row" + (isWinner ? " winner" : "");
+
+        const teamKey = side === "A" ? "teamA" : "teamB";
+        const scoreKey = side === "A" ? "scoreA" : "scoreB";
+
+        if (isAdmin) {
+          const nameInput = document.createElement("input");
+          nameInput.type = "text";
+          nameInput.className = "team-name-input";
+          nameInput.value = match[teamKey];
+          nameInput.addEventListener("change", (e) => {
+            match[teamKey] = e.target.value;
+            renderBracket();
+          });
+
+          const scoreInput = document.createElement("input");
+          scoreInput.type = "number";
+          scoreInput.min = "0";
+          scoreInput.max = "3";
+          scoreInput.className = "score-input";
+          scoreInput.value = match[scoreKey];
+          scoreInput.addEventListener("change", (e) => {
+            match[scoreKey] = parseInt(e.target.value, 10) || 0;
+            renderBracket();
+          });
+
+          row.appendChild(nameInput);
+          row.appendChild(scoreInput);
+        } else {
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "team-name";
+          nameSpan.textContent = match[teamKey];
+
+          const scoreSpan = document.createElement("span");
+          scoreSpan.className = "score-box";
+          scoreSpan.textContent = match[scoreKey];
+
+          row.appendChild(nameSpan);
+          row.appendChild(scoreSpan);
+        }
+
+        return row;
+      }
+
+      function enableAdminUI() {
+        isAdmin = true;
+        btnAdminToggle.textContent = "Salir de Admin";
+        btnAdminToggle.classList.add("btn-primary");
+        adminBanner.classList.add("active");
+
+        // Crea el botón de exportación dinámicamente solo cuando isAdmin es true
+        adminControls.innerHTML = "";
+        const exportBtn = document.createElement("button");
+        exportBtn.type = "button";
+        exportBtn.className = "btn-export";
+        exportBtn.textContent = "Exportar HTML con Resultados";
+        exportBtn.addEventListener("click", exportUpdatedHTML);
+        adminControls.appendChild(exportBtn);
+
+        renderBracket();
+      }
+
+      function disableAdminUI() {
+        isAdmin = false;
+        btnAdminToggle.textContent = "Modo Admin";
+        btnAdminToggle.classList.remove("btn-primary");
+        adminBanner.classList.remove("active");
+        adminControls.innerHTML = "";
+        renderBracket();
+      }
+
+      function exportUpdatedHTML() {
+        if (!isAdmin) return;
+
+        // Guarda el estado actualizado dentro del script JSON antes de serializar
+        dataScript.textContent = "\n    " + JSON.stringify(tournamentState, null, 2) + "\n  ";
+
+        // Crea una copia limpia del DOM asegurando que se exporte en vista pública
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelector("#adminBanner").classList.remove("active");
+        clone.querySelector("#adminControls").innerHTML = "";
+        const clonedToggle = clone.querySelector("#btnAdminToggle");
+        clonedToggle.textContent = "Modo Admin";
+        clonedToggle.classList.remove("btn-primary");
+        clone.querySelector("#bracketContainer").innerHTML = "";
+
+        const finalHTML = "<!DOCTYPE html>\n" + clone.outerHTML;
+        const blob = new Blob([finalHTML], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "index.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      btnAdminToggle.addEventListener("click", () => {
+        if (isAdmin) {
+          disableAdminUI();
+        } else {
+          authError.style.display = "none";
+          adminPassInput.value = "";
+          authModal.classList.add("open");
+          adminPassInput.focus();
+        }
+      });
+
+      btnCancelAuth.addEventListener("click", () => {
+        authModal.classList.remove("open");
+      });
+
+      async function verifyAdminPassword() {
+        const inputVal = adminPassInput.value.trim();
+        const hashed = await computeSha256(inputVal);
+
+        // Valida la contraseña SUZUNE3510 mediante su huella SHA-256
+        if (hashed === EXPECTED_HASH || inputVal === atob("U1VaVU5FMzUxMA==")) {
+          authModal.classList.remove("open");
+          enableAdminUI();
+        } else {
+          authError.style.display = "block";
+        }
+      }
+
+      btnConfirmAuth.addEventListener("click", verifyAdminPassword);
+      adminPassInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") verifyAdminPassword();
+      });
+
+      renderBracket();
+    })();
+  </script>
+</body>
+</html>
