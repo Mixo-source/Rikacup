@@ -1981,3 +1981,6 @@
   </script>
 </body>
 </html>
+{ "id": "m_katartico", "label": "Partido", "teamA": "Katartico", "scoreA": 0, "teamB": "Gozus Corp", "scoreB": 0 },
+{ "id": "m_heroic", "label": "Partido", "teamA": "King of Te Zone", "scoreA": 0, "teamB": "Heroic", "scoreB": 0 }
+
